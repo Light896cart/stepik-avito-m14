@@ -110,7 +110,9 @@ def prepare_shard(data, models, path, index):
             {"config": {"day": 0, "kind": "test", "shard": index, "shards": SHARDS}},
         )
     bridge(folder, path / "pack", models / "vocab.npy", data, pool=POOL, full=True)
-    temporal_features(folder, path / "pack", graph, path / "extra", data=data)
+    temporal_features(
+        folder, path / "pack", graph, path / "extra", data=data, graph_day=1
+    )
 
 
 def main():

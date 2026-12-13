@@ -225,12 +225,20 @@ def feature_view(db, cutoff, graph, base):
 
 
 def prepare(
-    fold, pack, graph_path, output, *, data=Path("data"), save_label_segments=True
+    fold,
+    pack,
+    graph_path,
+    output,
+    *,
+    data=Path("data"),
+    graph_day=None,
+    save_label_segments=True,
 ):
     started = perf_counter()
     output.mkdir(parents=True, exist_ok=True)
     day = manifest(fold)["config"]["day"]
-    graph_day = int(graph_path.stem.rsplit("-", 1)[-1])
+    if graph_day is None:
+        graph_day = int(graph_path.stem.rsplit("-", 1)[-1])
     if graph_day < day:
         raise ValueError(f"{graph_path} uses events from after the cutoff of {fold}")
     if (output / "ready.json").is_file():

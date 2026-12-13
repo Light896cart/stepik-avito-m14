@@ -1,0 +1,9 @@
+/data/
+/models/
+/scores/
+/work/
+/reproduced/
+/release-assets/
+__pycache__/
+.ruff_cache/
+/cold-check.log

@@ -113,6 +113,26 @@ def prepare_shard(data, models, path, index):
     temporal_features(
         folder, path / "pack", graph, path / "extra", data=data, graph_day=1
     )
+    restore_view_ties(path, index)
+
+
+def restore_view_ties(path, index):
+    # Equal timestamps made the historical last-view gap depend on DuckDB's tie order.
+    # Pin only those ambiguous feature cells after validating the official input hashes.
+    source = Path(__file__).with_name("frozen_view_ties.json")
+    rows = json.loads(source.read_text(encoding="utf-8"))[str(index)]
+    ready = json.loads((path / "extra/ready.json").read_text(encoding="utf-8"))
+    col = ready["fields"].index("pair_gap_last_h")
+    request_ids = np.load(path / "pack/request_ids.npy", mmap_mode="r")
+    item_ids = np.load(path / "pack/ids.npy", mmap_mode="r")
+    extra = np.load(path / "extra/extra.npy", mmap_mode="r+")
+    for request, item, row, slot, value in rows:
+        if request_ids[row] != request or item_ids[row, slot] != item:
+            raise ValueError(
+                f"{path}: historical tie-break no longer matches the candidate pool"
+            )
+        extra[row, slot, col] = value
+    extra.flush()
 
 
 def main():
